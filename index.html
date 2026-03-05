@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Intel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand">
+        TikTok Intel
+        <span class="brand-tag">BR</span>
+        <span class="brand-mode" id="modeLabel">· monitor de links</span>
+      </div>
+      <div class="header-right">
+        <div class="live-dot"></div>
+        <span class="live-label">monitorando</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ═══════════════════════════════════
+         CONTROLES
+    ═══════════════════════════════════ -->
+    <div class="controls-bar">
+
+      <!-- Janela de tempo -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Criados nos últimos</span>
+        <div class="ctrl-pills">
+          <button class="pill active" data-hours="6">6h</button>
+          <button class="pill" data-hours="12">12h</button>
+          <button class="pill" data-hours="24">24h</button>
+          <button class="pill" data-hours="48">48h</button>
+        </div>
+      </div>
+
+      <!-- Views mínimas -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Views mínimas</span>
+        <div class="ctrl-pills">
+          <button class="pill-views active" data-views="10000">10K</button>
+          <button class="pill-views" data-views="50000">50K</button>
+          <button class="pill-views" data-views="100000">100K</button>
+          <button class="pill-views" data-views="500000">500K</button>
+        </div>
+      </div>
+
+      <!-- Filtro de destino -->
+      <div class="ctrl-group">
+        <span class="ctrl-label">Destino</span>
+        <div class="ctrl-pills">
+          <button class="pill-dest active" data-dest="all">Todos</button>
+          <button class="pill-dest" data-dest="lp">→ LP direta</button>
+          <button class="pill-dest" data-dest="bio">→ Bio</button>
+        </div>
+      </div>
+
+      <!-- Keyword -->
+      <div class="ctrl-group ctrl-grow">
+        <span class="ctrl-label">Palavra-chave <em>(opcional)</em></span>
+        <input type="text" id="keyword" class="ctrl-input" placeholder="nicho, produto...">
+      </div>
+
+      <button class="btn-run" id="runBtn" onclick="runScan()">
+        Buscar
+      </button>
+
+    </div>
+
+    <!-- Chips de nicho -->
+    <div class="chips-bar">
+      <span class="chips-label">Atalhos:</span>
+      <div id="chips" class="chips"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         STATS
+    ═══════════════════════════════════ -->
+    <div id="statsBar" class="stats-bar hidden">
+      <div class="stat">
+        <span class="s-val" id="s-total">0</span>
+        <span class="s-lbl">vídeos</span>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <span class="s-val" id="s-accounts">0</span>
+        <span class="s-lbl">contas</span>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat accent">
+        <span class="s-val" id="s-withlink">0</span>
+        <span class="s-lbl">com link na bio</span>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <span class="s-val" id="s-lp">0</span>
+        <span class="s-lbl">LP direta</span>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <span class="s-val" id="s-bio">0</span>
+        <span class="s-lbl">via bio</span>
+      </div>
+      <div class="stat-div"></div>
+      <div class="stat">
+        <span class="s-val" id="s-newacct">0</span>
+        <span class="s-lbl">conta ≤30d</span>
+      </div>
+
+      <!-- Sort -->
+      <div class="stats-sort">
+        <span class="ctrl-label">Ordenar:</span>
+        <select id="sortSel" class="ctrl-select" onchange="applySort()">
+          <option value="score">Escala rápida (padrão)</option>
+          <option value="views">Mais views</option>
+          <option value="likes">Mais curtidas</option>
+          <option value="age">Mais recentes</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Filtros rápidos pós-scan -->
+    <div id="quickFilters" class="quick-filters hidden">
+      <button class="qf active" data-qf="all"  onclick="applyQF(this,'all')">Todos</button>
+      <button class="qf"        data-qf="link" onclick="applyQF(this,'link')">Com link na bio</button>
+      <button class="qf"        data-qf="lp"   onclick="applyQF(this,'lp')">→ LP direta</button>
+      <button class="qf"        data-qf="bio"  onclick="applyQF(this,'bio')">→ Bio/perfil</button>
+      <button class="qf"        data-qf="new"  onclick="applyQF(this,'new')">Conta nova</button>
+      <button class="qf"        data-qf="paid" onclick="applyQF(this,'paid')">Tráfego pago (ratio &gt;30)</button>
+    </div>
+
+    <!-- Log -->
+    <div id="log" class="log hidden"></div>
+
+    <!-- ═══════════════════════════════════
+         GRID
+    ═══════════════════════════════════ -->
+    <div id="grid" class="grid">
+      <div class="empty">
+        <div class="empty-icon">◎</div>
+        <p>Configure os filtros acima e clique em Buscar</p>
+        <span>Prioriza vídeos com alto volume criados nas últimas horas — detecta escala em tempo quase real</span>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         COMO USAR (colapsável)
+    ═══════════════════════════════════ -->
+    <details class="guide-block">
+      <summary class="guide-toggle">Como funciona · lógica de detecção</summary>
+      <div class="guide-content">
+
+        <div class="guide-cols">
+          <div class="guide-col">
+            <h4>Pipeline de detecção</h4>
+            <div class="pipeline">
+              <div class="pipe-step">
+                <span class="pipe-n">1</span>
+                <div>
+                  <strong>Vídeos BR criados no período selecionado</strong>
+                  <p>Busca via Research API filtrada por <code>region_code=BR</code> e <code>create_time</code> recente. Ordena por <code>view_count</code> desc.</p>
+                </div>
+              </div>
+              <div class="pipe-step">
+                <span class="pipe-n">2</span>
+                <div>
+                  <strong>Filtra por volume mínimo de views</strong>
+                  <p>Alto volume em poucas horas = escala artificial ou anúncio ativo. Organic não escala tão rápido.</p>
+                </div>
+              </div>
+              <div class="pipe-step">
+                <span class="pipe-n">3</span>
+                <div>
+                  <strong>Consulta perfil de cada conta — extrai bio_url</strong>
+                  <p>Research API endpoint <code>/v2/research/user/info/</code> retorna <code>bio_url</code>, <code>follower_count</code> e dados da conta.</p>
+                </div>
+              </div>
+              <div class="pipe-step">
+                <span class="pipe-n">4</span>
+                <div>
+                  <strong>Resolve encurtadores e redirecionadores</strong>
+                  <p>bit.ly, lnk.bio, linktr.ee → segue redirects via HEAD request para chegar na URL final.</p>
+                </div>
+              </div>
+              <div class="pipe-step">
+                <span class="pipe-n">5</span>
+                <div>
+                  <strong>Score de escala rápida</strong>
+                  <p><code>(views × 0.4 + likes × 3 + comments × 5 + shares × 4) ÷ horas_desde_criação</code>. Prioriza o que escalou mais rápido.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="guide-col">
+            <h4>Ratio views ÷ curtidas</h4>
+            <div class="ratio-guide">
+              <div class="rg-row">
+                <div class="rg-dot green"></div>
+                <span>10:1 – 15:1</span>
+                <span>Orgânico · seguidores reais</span>
+              </div>
+              <div class="rg-row">
+                <div class="rg-dot yellow"></div>
+                <span>15:1 – 30:1</span>
+                <span>Misto · algum boost</span>
+              </div>
+              <div class="rg-row">
+                <div class="rg-dot red"></div>
+                <span>30:1 – 100:1</span>
+                <span>Tráfego pago confirmado</span>
+              </div>
+              <div class="rg-row">
+                <div class="rg-dot red" style="opacity:.6"></div>
+                <span>100:1+</span>
+                <span>Conta nova escalando oferta agressivamente</span>
+              </div>
+            </div>
+
+            <h4 style="margin-top:20px">Para usar com Research API oficial</h4>
+            <p class="guide-note">
+              A Research API oficial do TikTok exige aprovação como pesquisador acadêmico. Para uso sem aprovação, a ferramenta usa o endpoint público não-oficial — mesmos dados, sem autenticação.<br><br>
+              Se conseguir acesso oficial: cole o token no campo abaixo e a ferramenta automaticamente usa o endpoint oficial com dados mais frescos e rate limit maior.
+            </p>
+            <div class="token-row">
+              <input type="password" id="researchToken" class="ctrl-input" placeholder="Bearer token (opcional · Research API oficial)">
+              <button class="btn-sm" onclick="saveToken()">Salvar</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </details>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
